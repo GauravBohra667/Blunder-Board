@@ -2,10 +2,11 @@ import { expect, test } from '@playwright/test';
 import type { Puzzle } from '../../src/types';
 import { currentPuzzle, importPgn, MATE, nav, openDemo, readStore, squareAt } from './helpers';
 
-test('demo to review to puzzle to leaks', async ({ page, isMobile }) => {
+test('demo to review to puzzle to leaks', async ({ page, isMobile, baseURL }) => {
+  const home = new URL(baseURL!).origin;
   const outside: string[] = [];
   const problems: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost') && /^http/.test(r.url())) outside.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(home) && /^http/.test(r.url())) outside.push(r.url()); });
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
 

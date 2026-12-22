@@ -216,6 +216,9 @@ h1.display { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.4rem); text-wrap: balanc
   .nav .badge { position: absolute; top: 0; left: calc(50% + 6px); }
   .main { padding: 1rem 0.75rem 2rem; }
   .footer { padding-bottom: 6rem; }
+  /* Netlify's badge sits in the bottom right corner. Lift the menu so it never covers a button. */
+  body:has(#nl-badge-frame) .nav { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  body:has(#nl-badge-frame) .footer { padding-bottom: 10rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

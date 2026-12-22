@@ -25,6 +25,8 @@ Blunder Board has no server, accounts, cookies, analytics or tracking. Games, an
 
 The only outside requests go to `lichess.org` or `api.chess.com`, when you ask for games. They include the username you typed, and those sites can see your IP address, as with any visit. The published page also carries a security policy that blocks requests to anywhere else.
 
+The live site is hosted by Netlify, which can see your IP address like any web host. Its free plan adds the "Powered by Netlify" badge in the corner.
+
 ## How it works
 
 1. **Import.** Games come from the public [Lichess API](https://lichess.org/api) and [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api), one request at a time.

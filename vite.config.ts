@@ -2,9 +2,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vitest/config';
 
 // Production pages may only talk to the two chess sites. This backs up the privacy promise in the README.
+// Netlify's free plan adds a "Powered by Netlify" badge that needs one inline script. This allows that exact
+// script and no other. If Netlify changes it, the badge goes missing and the browser console shows the new hash.
+const NETLIFY_BADGE = "'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='";
+
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  `script-src 'self' 'wasm-unsafe-eval'${process.env.NETLIFY ? ` ${NETLIFY_BADGE}` : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
