@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/engine/
+test-results/
+playwright-report/
+*.log
+*.local
+.env*
+.DS_Store
+Thumbs.db
+.claude/

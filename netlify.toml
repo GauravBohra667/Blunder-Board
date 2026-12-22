@@ -1,0 +1,8 @@
+# Netlify reads this file, so there are no build settings to fill in on the website.
+# A new version only goes live if the unit tests pass.
+[build]
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
