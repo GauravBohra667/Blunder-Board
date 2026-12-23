@@ -29,12 +29,24 @@ The live site is hosted by Netlify, which can see your IP address like any web h
 
 ## How it works
 
-1. **Import.** Games come from the public [Lichess API](https://lichess.org/api) and [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api), one request at a time.
-2. **Analysis.** Stockfish 19 (the lite, single-threaded build) runs in a Web Worker on your device. It searches a fixed number of positions per move, so a slow phone and a fast PC look equally hard.
-3. **Winning chance.** Engine scores become a percentage using [Lichess's formula](https://lichess.org/page/accuracy). A forced mate counts as 100% or 0%.
-4. **Labels.** A move that costs 5, 10 or 15 percentage points is an inaccuracy, a mistake or a blunder.
-5. **Puzzles.** Each blunder gets a closer look at the five best moves. Your answer counts if it's within 5 points of the best. Blunders make poor puzzles, and are skipped, when there was only one legal move, the game was already lost (under 20%), you were still winning easily (over 80%), or almost any move was fine.
-6. **Leaks.** Each comparison needs a minimum sample, a gap big enough to matter, and a statistical check that it's unlikely to be chance. Weaker evidence is marked "Early sign". The rules are in [`src/analysis/leaks.ts`](src/analysis/leaks.ts).
+Everything runs in the browser: a React and TypeScript app, Stockfish compiled to WebAssembly, and IndexedDB for storage.
+
+1. **Import.** Games come from the public [Lichess API](https://lichess.org/api), streamed as one JSON object per line, and the [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api), read one monthly archive at a time, newest first. Requests never run in parallel. chess.js replays every game to check its moves. Openings are named by looking up positions rather than move order, so transpositions are recognised.
+2. **Engine.** The lite, single-threaded build of Stockfish 19 runs in a Web Worker, so the page stays responsive, and is driven over [UCI](https://en.wikipedia.org/wiki/Universal_Chess_Interface). Searches wait in a priority queue: a puzzle answer goes ahead of the game on screen, which goes ahead of background analysis. Each position gets a fixed node budget (100,000, 250,000 or 800,000, set by the analysis strength) instead of a time limit, so a slow phone searches as much as a fast PC.
+3. **Winning chance.** Scores are converted to White's point of view, capped at ±1000 centipawns, and turned into a percentage with [Lichess's formula](https://lichess.org/page/accuracy). A forced mate counts as 100% or 0%.
+
+   ```
+   win% = 100 / (1 + e^(-0.00368208 × centipawns))
+   ```
+
+4. **Labels.** A move's cost is the player's winning chance before it minus their chance after it. Losing 5, 10 or 15 percentage points makes it an inaccuracy, a mistake or a blunder. The engine's own first choice always costs 0, so search noise can't label it.
+5. **Puzzles.** Each of your blunders is searched again with three times the nodes and MultiPV 5, which scores the five best moves. An answer counts if it's within 5 points of the best. If your move isn't among those five and they don't settle it, the engine checks it live. A blunder is skipped when:
+   - there was only one legal move
+   - the game was already lost (under 20%)
+   - you were still winning easily afterwards (over 80%)
+   - all five top moves were within 5 points of each other
+   - the deeper search puts your move less than 10 points behind the best
+6. **Leaks.** Openings, colours and time controls are compared by points per game, and game phases and time trouble by blunders per move. Each comparison needs a minimum sample, a gap that matters (at least 10 percentage points in score, or 1.4 times the blunder rate) and a one-sided z-test. Passing at about 90% confidence is marked "Early sign". A clear pattern needs about 99% and at least 20 games. Losses on time and wins that slipped away use simple count and share limits instead. Leaks are ranked by a rough estimate of the points they cost you. The rules are in [`src/analysis/leaks.ts`](src/analysis/leaks.ts).
 
 ## Limitations
 
